@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Blackjack Counter</string>
+    <string name="admob_app_id" translatable="false">REDACTED~2618961144</string>
+    <string name="admob_banner_ad_unit_id" translatable="false">REDACTED/8476812549</string>
 </resources>
