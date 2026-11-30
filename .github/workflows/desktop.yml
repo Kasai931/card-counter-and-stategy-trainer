@@ -1,0 +1,111 @@
+name: Desktop
+
+# Builds the Windows .msi and macOS .dmg (each needs its own OS) and runs the desktop tests.
+# On a v* tag, also attaches both installers and their SHA-256 checksums to that tag's
+# GitHub Release, which scripts/publish-release.sh creates.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      # jpackage builds the installers; Temurin 21 includes it.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Desktop tests and installer
+        run: ./gradlew -PcountingEdge.desktop=true :shared:desktopTest :desktop:test :desktop:packageDistributionForCurrentOS
+
+      # Same naming as the APK (CountingEdge-<version>.apk), without the space in "Counting Edge".
+      - name: Collect installer
+        run: |
+          version="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n1)"
+          mkdir dist
+          for f in desktop/build/compose/binaries/main/dmg/*.dmg desktop/build/compose/binaries/main/msi/*.msi; do
+            if [[ -f "$f" ]]; then cp "$f" "dist/CountingEdge-${version}.${f##*.}"; fi
+          done
+          ls -l dist
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ runner.os }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-reports-${{ runner.os }}
+          path: |
+            shared/build/reports/
+            desktop/build/reports/
+          if-no-files-found: ignore
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installer-*
+          merge-multiple: true
+          path: dist
+
+      - name: Attach installers to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # publish-release.sh pushes the tag before it creates the release, so wait for it.
+          for _ in $(seq 1 60); do
+            gh release view "$TAG" >/dev/null 2>&1 && break
+            sleep 30
+          done
+          gh release view "$TAG" >/dev/null || { echo "No GitHub Release for $TAG after 30 minutes." >&2; exit 1; }
+
+          cd dist
+          gh release upload "$TAG" CountingEdge-* --clobber
+
+          # Add one checksum line per installer, in the style of the "APK SHA-256:" line.
+          # Earlier Desktop lines are dropped first, so a rerun doesn't repeat them.
+          gh release view "$TAG" --json body --jq .body | grep -v '^Desktop SHA-256' > notes.md || true
+          printf '\n' >> notes.md
+          for f in CountingEdge-*; do
+            printf 'Desktop SHA-256 (%s): `%s`\n' "$f" "$(sha256sum "$f" | cut -d' ' -f1)" >> notes.md
+          done
+          cat notes.md
+          gh release edit "$TAG" --notes-file notes.md

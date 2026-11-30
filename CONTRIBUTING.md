@@ -32,14 +32,38 @@ UI smoke tests live in `app/src/androidTest` and need a running emulator or devi
 
 CI runs them on an API 34 emulator for every pull request and every push to `main`.
 
+### Project layout
+
+- `shared/`: Kotlin Multiplatform module with the domain logic, view models, Compose UI and strings (`src/commonMain/composeResources/values/strings.xml`). Unit tests are in `src/commonTest` and run on Android and the desktop JVM.
+- `app/`: the Android app (MainActivity, SharedPreferences storage).
+- `desktop/`: the Windows and macOS app.
+
+### Desktop app
+
+The desktop module is opt-in, so Android-only builds (including F-Droid's) never download Compose Desktop. Enable it once in `~/.gradle/gradle.properties`:
+
+```properties
+countingEdge.desktop=true
+```
+
+or pass `-PcountingEdge.desktop=true` to each command:
+
+```bash
+./gradlew -PcountingEdge.desktop=true :desktop:run
+./gradlew -PcountingEdge.desktop=true :shared:desktopTest :desktop:test
+./gradlew -PcountingEdge.desktop=true :desktop:packageDmg   # macOS; packageMsi on Windows
+```
+
+Packaging needs a full JDK 21 with `jpackage`, such as Temurin 21. Android Studio's bundled JDK runs the app and tests but cannot package it. Installers land in `desktop/build/compose/binaries/main/`. To regenerate the installer icons from the store icon, run `scripts/make-desktop-icons.sh` on macOS.
+
 ## Submitting changes
 
 1. Fork and create a feature branch off `main`.
 2. Keep commits focused — one logical change per commit is easier to review.
-3. Run `./gradlew testDebugUnitTest lintDebug` before pushing.
+3. Run `./gradlew testDebugUnitTest lintDebug :shared:testAndroidHostTest` before pushing, plus `-PcountingEdge.desktop=true :shared:desktopTest :desktop:test` if you changed shared or desktop code.
 4. Open a pull request describing what changed and why.
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `testDebugUnitTest lintDebug assembleDebug` on every pull request and push to `main`; please check that it passes. It does not run the instrumented tests, so run those locally if you change the UI.
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `testDebugUnitTest lintDebug assembleDebug :shared:testAndroidHostTest` and the instrumented smoke test on every pull request and push to `main`. [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml) runs the desktop tests and builds the .msi and .dmg on Windows and macOS. Please check that both pass.
 
 ## Style
 
