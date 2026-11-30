@@ -1,9 +1,9 @@
 package com.vectorlogic.blackjackcounter.domain.stats
 
 import com.vectorlogic.blackjackcounter.domain.drill.DrillSpeed
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.Test
 
 class PracticeStatsSummaryTest {
 

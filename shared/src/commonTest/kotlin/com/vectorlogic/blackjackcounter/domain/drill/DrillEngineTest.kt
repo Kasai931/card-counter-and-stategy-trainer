@@ -3,10 +3,10 @@ package com.vectorlogic.blackjackcounter.domain.drill
 import com.vectorlogic.blackjackcounter.data.counting.HiLoCountingSystem
 import com.vectorlogic.blackjackcounter.data.counting.KOCountingSystem
 import com.vectorlogic.blackjackcounter.domain.model.CardRank
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+import kotlin.test.Test
 import kotlin.random.Random
 
 class DrillEngineTest {
@@ -23,7 +23,7 @@ class DrillEngineTest {
     fun `one deck drill is exactly one real deck`() {
         val cards = DrillEngine.generateCards(DrillSize.DECK, random = Random(7))
         CardRank.entries.forEach { rank ->
-            assertEquals("count of $rank", 4, cards.count { it == rank })
+            assertEquals(4, cards.count { it == rank }, "count of $rank")
         }
     }
 
