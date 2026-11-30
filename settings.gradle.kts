@@ -27,3 +27,6 @@ include(":shared")
 // ~/.gradle/gradle.properties or pass -PcountingEdge.desktop=true. Off by default so an
 // Android build (and F-Droid's, which builds from subdir app) never resolves Compose
 // Desktop or skiko dependencies.
+if (providers.gradleProperty("countingEdge.desktop").orNull.toBoolean()) {
+    include(":desktop")
+}
