@@ -66,6 +66,10 @@ android {
         compose = true
         buildConfig = true
     }
+    lint {
+        // The UI and logic live in :shared; lint them with the app as before the move.
+        checkDependencies = true
+    }
     // F-Droid rejects the dependency block AGP encrypts with Google's key into the APK signature.
     dependenciesInfo {
         includeInApk = false
@@ -85,7 +89,6 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material.icons.core)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

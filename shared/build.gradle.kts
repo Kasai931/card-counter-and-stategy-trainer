@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.compose)
+    // Lints the shared sources; :app lints them too through checkDependencies.
+    alias(libs.plugins.android.lint)
 }
 
 // See settings.gradle.kts: the desktop target exists only when countingEdge.desktop=true.
@@ -47,11 +49,20 @@ kotlin {
             implementation(libs.compose.mp.ui.tooling.preview)
             implementation(libs.compose.mp.components.resources)
             implementation(libs.compose.mp.material3)
-            implementation(libs.compose.mp.material.icons.core)
             implementation(libs.jetbrains.lifecycle.viewmodel.compose)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+        }
+        if (desktopEnabled) {
+            getByName("desktopTest").dependencies {
+                // The skiko native library, which Compose resources use to read the system theme.
+                val composeDesktopHost: String by rootProject.extra
+                implementation("org.jetbrains.compose.desktop:desktop-jvm-$composeDesktopHost:${libs.versions.composeMultiplatform.get()}")
+            }
         }
     }
 }
