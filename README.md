@@ -1,12 +1,12 @@
-# Counting Edge: Card Counter (Android)
+# Counting Edge: Card Counter (Android, Windows, macOS)
 
-Counting Edge: Card Counter is a Jetpack Compose training app for live card-count practice.
+Counting Edge: Card Counter is a Compose Multiplatform training app for live card-count practice, on Android and as a desktop app for Windows and macOS.
 It supports multiple counting systems, rule-aware strategy guidance, and a compact one-screen workflow.
 
 ## Current Release
 - Version: `1.1.0`
 - Version code: `10`
-- Distribution: [GitHub Releases](https://github.com/vectorlogic-dev/card-counter/releases) + [blackjackcounter.app](https://blackjackcounter.app)
+- Distribution: [GitHub Releases](https://github.com/vectorlogic-dev/card-counter/releases) + [blackjackcounter.app](https://blackjackcounter.app): an APK for Android, plus a Windows `.msi` and a macOS `.dmg` (Apple silicon) from v1.2.0
 - Website: [blackjackcounter.app](https://blackjackcounter.app)
 
 ## 30-Second Setup Checklist
@@ -225,12 +225,11 @@ Rule and deck adjustments are calibrated from Wizard of Odds rule-variation delt
 It is a simplified training estimate.
 
 ## Tech Stack
-- Kotlin
-- Jetpack Compose
+- Kotlin Multiplatform with Compose Multiplatform (Android + JVM desktop), built on Jetpack Compose
 - Material 3
 - MVVM (`ViewModel` + `StateFlow`)
 - Local state only (no backend, no database)
-- Session state (running count, shoe depth, recent cards, selected system, table rules) is saved to on-device SharedPreferences and restored on the next launch; it is excluded from cloud backup and device transfer
+- Session state (running count, shoe depth, recent cards, selected system, table rules) is saved on the device and restored on the next launch: SharedPreferences on Android (excluded from cloud backup and device transfer), `.properties` files in the user's app-data folder on Windows and macOS
 
 ## Requirements
 - Android Studio (latest stable recommended)
@@ -238,6 +237,7 @@ It is a simplified training estimate.
 - `compileSdk` 36
 - `minSdk` 24
 - Package/application ID: `com.vectorlogic.blackjackcounter`
+- Desktop (optional): set `countingEdge.desktop=true` to build it; packaging the installers needs a full JDK 21 with `jpackage`, such as Temurin 21. See [CONTRIBUTING.md](CONTRIBUTING.md#desktop-app)
 
 ## Run (Android Studio)
 1. Open this folder in Android Studio.
@@ -252,27 +252,42 @@ Windows:
 
 macOS/Linux:
 - `./gradlew assembleDebug`
-- `./gradlew testDebugUnitTest`
+- `./gradlew testDebugUnitTest :shared:testAndroidHostTest`
+
+Desktop (any OS):
+- `./gradlew -PcountingEdge.desktop=true :desktop:run`
+- `./gradlew -PcountingEdge.desktop=true :shared:desktopTest :desktop:test`
+- `./gradlew -PcountingEdge.desktop=true :desktop:packageDistributionForCurrentOS` (`.dmg` on macOS, `.msi` on Windows)
 
 ## Release Checklist
-- Verify tests and lint pass: `./gradlew testDebugUnitTest lintRelease`
+- Verify tests and lint pass: `./gradlew testDebugUnitTest :shared:testAndroidHostTest lintRelease`
+- Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` for F-Droid
 - Publish: `scripts/publish-release.sh <version>` — see the Download section.
 
 ## Privacy Policy
 - Privacy policy source: [docs/privacy-policy.md](docs/privacy-policy.md); the hosted copy is at [blackjackcounter.app/privacy-policy.html](https://blackjackcounter.app/privacy-policy.html).
-- The app stores session state and practice results locally only (SharedPreferences on-device). Nothing is transmitted off-device by the app itself.
+- The app stores session state and practice results locally only (SharedPreferences on Android, `.properties` files in the app-data folder on Windows and macOS). Nothing is transmitted off-device by the app itself.
 
 ## Project Structure
-- `app/src/main/java/com/vectorlogic/blackjackcounter/data/counting`
+Shared code lives in `shared/src/commonMain/kotlin/com/vectorlogic/blackjackcounter/` (tests in `shared/src/commonTest`, run on Android and the desktop JVM):
+- `data/counting`
   - Counting system interface + implementations
-- `app/src/main/java/com/vectorlogic/blackjackcounter/domain/model`
+- `data/persistence`
+  - Saved session and practice-history formats over a small key/value store
+- `domain/model`
   - App state, card/rule models, and core calculations
-- `app/src/main/java/com/vectorlogic/blackjackcounter/domain/stats`
+- `domain/stats`
   - Drill and quiz history, its storage format, and the stats summaries
-- `app/src/main/java/com/vectorlogic/blackjackcounter/presentation/counter`
+- `presentation/counter`
   - `CounterViewModel`, screen, and reusable UI components
-- `app/src/main/java/com/vectorlogic/blackjackcounter/ui/theme`
-  - Theme, typography, and colors
+- `ui/theme`
+  - Theme, typography, colors and icons
+- `shared/src/commonMain/composeResources`
+  - Strings (`values/strings.xml`) and drawables
+
+Platform code:
+- `app/`: the Android app (`MainActivity`, SharedPreferences storage, smoke test)
+- `desktop/`: the Windows and macOS app (window, app-data storage, installer packaging)
 
 ## Notes
 - Deck safety floor is enforced to avoid divide-by-zero behavior.
@@ -282,7 +297,7 @@ macOS/Linux:
 
 ## Download
 
-Signed release APKs are published to the [GitHub Releases page](https://github.com/vectorlogic-dev/card-counter/releases). To install on Android:
+Signed release APKs are published to the [GitHub Releases page](https://github.com/vectorlogic-dev/card-counter/releases). From v1.2.0 each release also carries a Windows `.msi` and a macOS `.dmg` (Apple silicon), built by [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml). They aren't code-signed, so Windows SmartScreen and macOS Gatekeeper warn on first launch; [blackjackcounter.app/download](https://blackjackcounter.app/download) has the steps. To install on Android:
 
 1. Download the `.apk` file onto your device.
 2. Allow installation from unknown sources for your browser/file manager (one-time Android prompt).

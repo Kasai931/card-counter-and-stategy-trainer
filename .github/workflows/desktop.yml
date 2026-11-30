@@ -100,12 +100,17 @@ jobs:
           cd dist
           gh release upload "$TAG" CountingEdge-* --clobber
 
-          # Add one checksum line per installer, in the style of the "APK SHA-256:" line.
-          # Earlier Desktop lines are dropped first, so a rerun doesn't repeat them.
-          gh release view "$TAG" --json body --jq .body | grep -v '^Desktop SHA-256' > notes.md || true
-          printf '\n' >> notes.md
+          # One checksum line per installer, in the style of the "APK SHA-256:" line and right
+          # below it (or at the end if there is none). Earlier Desktop lines are dropped first,
+          # so a rerun doesn't repeat them. The website reads these lines.
+          : > desktop-lines.md
           for f in CountingEdge-*; do
-            printf 'Desktop SHA-256 (%s): `%s`\n' "$f" "$(sha256sum "$f" | cut -d' ' -f1)" >> notes.md
+            printf '\nDesktop SHA-256 (%s): `%s`\n' "$f" "$(sha256sum "$f" | cut -d' ' -f1)" >> desktop-lines.md
           done
+          gh release view "$TAG" --json body --jq .body | grep -v '^Desktop SHA-256' > body.md || true
+          awk 'NR == FNR { lines = lines $0 "\n"; next }
+               { print }
+               /^APK SHA-256:/ && !done { printf "%s", lines; done = 1 }
+               END { if (!done) printf "%s", lines }' desktop-lines.md body.md | cat -s > notes.md
           cat notes.md
           gh release edit "$TAG" --notes-file notes.md
