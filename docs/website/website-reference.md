@@ -13,9 +13,9 @@ Keep this in sync with the GitHub release metadata and app strings. Structured d
 | Short name | Counting Edge |
 | Package | `com.vectorlogic.blackjackcounter` |
 | Developer | vectorlogic |
-| Platform | Android (direct APK, not Google Play) |
+| Platform | Android (direct APK, not Google Play); Windows and macOS on Apple silicon (unsigned installers) from v1.2.0 |
 | Source | [github.com/vectorlogic-dev/card-counter](https://github.com/vectorlogic-dev/card-counter) · Apache 2.0 |
-| Latest release | [v1.1.0](https://github.com/vectorlogic-dev/card-counter/releases/latest) |
+| Latest release | [v1.2.0](https://github.com/vectorlogic-dev/card-counter/releases/latest) |
 | Category | Card Games / Casino / Training Tools |
 
 ---
@@ -278,8 +278,9 @@ A: Level 1 systems (Hi-Lo, KO, ReKO) use simple ±1 tag values and are the easie
 | Primary host | `https://blackjackcounter.app` (homepage download buttons point at the latest GitHub Release asset) |
 | Download page | `https://blackjackcounter.app/download`: APK button, version, size, SHA-256, install steps, update notes, signing certificate fingerprint. Every content-page Download button links here |
 | Mirror | `https://github.com/vectorlogic-dev/card-counter/releases/latest` |
-| Latest version | `v1.1.0` |
+| Latest version | `v1.2.0` |
 | APK filename | `CountingEdge-<version>.apk` |
+| Desktop filenames | `CountingEdge-<version>.msi` (Windows), `CountingEdge-<version>.dmg` (macOS, Apple silicon), attached by `.github/workflows/desktop.yml` a few minutes after the release is created |
 | APK integrity | Each release notes file publishes the SHA-256; the site should surface it next to the download button |
 | Signing | PKCS12 keystore, self-signed. Signing certificate SHA-256: `69:B1:04:CB:37:BC:E3:1E:B6:11:71:08:D3:7E:A4:2F:57:3F:1C:9B:44:45:3A:23:2E:25:9D:69:91:83:39:8E` |
 | License | Apache-2.0 |
@@ -300,7 +301,9 @@ GET https://api.github.com/repos/vectorlogic-dev/card-counter/releases/latest
 
 It uses the `.apk` asset for the direct download URL and size, `tag_name` for the version label, `html_url` for the release notes link, and the `APK SHA-256: <hex>` line in the release body for the checksum, so keep that line in every release's notes. If the API call fails or is rate-limited, the buttons keep their fallback `/releases/latest` URL.
 
-The app is Android-only. On iPhone and iPad, `release.js` sends the homepage download buttons to `/download`, which shows the browser practice trainer (`/card-counting-practice`) and the waitlist instead of the APK.
+From v1.2.0 it also uses the `.msi` and `.dmg` assets and the `Desktop SHA-256 (<file name>): <hex>` lines that `desktop.yml` adds under the APK line. The homepage's main button follows the visitor's platform (the `.msi` on Windows, the `.dmg` on a Mac, otherwise the APK), with direct links to the other platforms under it; `/download` shows a box per platform, the visitor's first.
+
+There is no iPhone or iPad app. On those, `release.js` sends the homepage download buttons to `/download`, which shows the browser practice trainer (`/card-counting-practice`) and the waitlist.
 
 ---
 
