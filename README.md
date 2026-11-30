@@ -4,8 +4,8 @@ Counting Edge: Card Counter is a Compose Multiplatform training app for live car
 It supports multiple counting systems, rule-aware strategy guidance, and a compact one-screen workflow.
 
 ## Current Release
-- Version: `1.1.0`
-- Version code: `10`
+- Version: `1.2.0`
+- Version code: `11`
 - Distribution: [GitHub Releases](https://github.com/vectorlogic-dev/card-counter/releases) + [blackjackcounter.app](https://blackjackcounter.app): an APK for Android, plus a Windows `.msi` and a macOS `.dmg` (Apple silicon) from v1.2.0
 - Website: [blackjackcounter.app](https://blackjackcounter.app)
 

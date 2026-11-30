@@ -1,0 +1,4 @@
+* Deviation Quiz: Illustrious 18 and Fab 4 questions, with each index explained
+* Practice Stats: your drill and quiz results over time, saved on your device
+* All text in one strings file, ready for translations
+* Also available for Windows and Mac from GitHub Releases
