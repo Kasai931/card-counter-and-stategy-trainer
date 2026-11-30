@@ -2,7 +2,8 @@
 
 **Status (2026-11-26):** merged. [fdroiddata!53737](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/53737) (fork `vectorlogic-dev/fdroiddata`, branch `com.vectorlogic.blackjackcounter`) was merged on 2026-11-25, after a tester's report found no problems: the app works as described, makes no network connections, has no trackers or runtime permissions, and VirusTotal flagged nothing. The app shows up at https://f-droid.org/packages/com.vectorlogic.blackjackcounter/ after F-Droid's next build and publish run, which can take several days. Once that page is live, add an F-Droid link to the main README and the website.
 
-- `com.vectorlogic.blackjackcounter.yml` is the fdroiddata recipe for v1.1.0 (versionCode 10, commit `1f945d9`), identical to the file in the merge request.
+- `com.vectorlogic.blackjackcounter.yml` is the fdroiddata recipe for v1.1.0 (versionCode 10, commit `48d19ca`). v1.1.0 is published on f-droid.org.
+- On 2026-12-01 the repo history was rewritten to remove personal data, so every commit got a new ID. The v1.1.0 source tree is unchanged (tree `bf720ac`), so the published APK still rebuilds byte for byte. fdroiddata still pins the old ID `1f945d9`, which is no longer on any branch; a merge request updating that `commit:` line to `48d19ca03c57e4b6fe0fc7dffbff0ccd4764d36e` is needed (and for 1.2.0 too, if F-Droid's bot pinned a commit ID instead of the tag).
 - Store text, icon, changelog and screenshots are in `fastlane/metadata/android/en-US/`.
 - The published v1.1.0 APK rebuilds byte for byte from the tag, so the recipe uses `Binaries` and `AllowedAPKSigningKeys`: F-Droid ships the APK signed with our key, and users can move between GitHub and F-Droid builds without reinstalling.
 
