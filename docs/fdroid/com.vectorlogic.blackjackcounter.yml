@@ -18,7 +18,7 @@ Binaries:
 Builds:
   - versionName: 1.1.0
     versionCode: 10
-    commit: 48d19ca03c57e4b6fe0fc7dffbff0ccd4764d36e
+    commit: 921828cdcf911960c2b9d627628d6e347f7e83a8
     subdir: app
     gradle:
       - yes
