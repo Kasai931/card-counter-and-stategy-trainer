@@ -3,7 +3,8 @@
 **Status (2026-11-26):** merged. [fdroiddata!53737](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/53737) (fork `vectorlogic-dev/fdroiddata`, branch `com.vectorlogic.blackjackcounter`) was merged on 2026-11-25, after a tester's report found no problems: the app works as described, makes no network connections, has no trackers or runtime permissions, and VirusTotal flagged nothing. The app shows up at https://f-droid.org/packages/com.vectorlogic.blackjackcounter/ after F-Droid's next build and publish run, which can take several days. Once that page is live, add an F-Droid link to the main README and the website.
 
 - `com.vectorlogic.blackjackcounter.yml` is the fdroiddata recipe for v1.1.0 (versionCode 10, commit `921828c`). v1.1.0 is published on f-droid.org.
-- On 2026-12-01 the repo history was rewritten to remove personal data, so every commit got a new ID. The v1.1.0 source tree is unchanged (tree `bf720ac`), so the published APK still rebuilds byte for byte. fdroiddata still pins the original ID `1f945d9`, which no longer exists. A merge request to update it was closed by a maintainer, because already-published versions don't need editing. If F-Droid's bot pins 1.2.0 to a commit ID rather than the tag, check that it's `2305fcf`.
+- On 2026-12-01 the repo history was rewritten to remove personal data, so every commit got a new ID. Source trees are unchanged (v1.1.0 is still tree `bf720ac`). fdroiddata still pins the original ID `1f945d9`, which no longer exists. A merge request to update it was closed by a maintainer, because already-published versions don't need editing.
+- The build embeds the commit it was built from in `META-INF/version-control-info.textproto`, so after the rewrite the published v1.1.0 APK (which says `1f945d9`) no longer rebuilds byte for byte from tag `v1.1.0`. That's harmless, because F-Droid has already built and published 1.1.0. The v1.2.0 APK and AAB on GitHub were rebuilt from the new tag `2305fcf` and replaced on 2026-12-01 (APK SHA-256 `e85b7444…`), so F-Droid's 1.2.0 build matches. If F-Droid's bot pins 1.2.0 to a commit ID rather than the tag, check that it's `2305fcf`.
 - Store text, icon, changelog and screenshots are in `fastlane/metadata/android/en-US/`.
 - The published v1.1.0 APK rebuilds byte for byte from the tag, so the recipe uses `Binaries` and `AllowedAPKSigningKeys`: F-Droid ships the APK signed with our key, and users can move between GitHub and F-Droid builds without reinstalling.
 
@@ -27,7 +28,8 @@ F-Droid picks up new versions from git tags (`UpdateCheckMode: Tags`), so nothin
 
 - the tag `v<versionName>` and one asset named `CountingEdge-<versionName>.apk`, as `scripts/publish-release.sh` produces;
 - a higher `versionCode` and a matching `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (500 characters max);
-- a reproducible build: release from a clean, committed tree with JDK 21, and leave `dependenciesInfo` disabled in `app/build.gradle.kts`.
+- a reproducible build: release from a clean, committed tree with JDK 21, and leave `dependenciesInfo` disabled in `app/build.gradle.kts`;
+- the tagged commit itself: the APK records its commit ID, so never rewrite history under a release F-Droid hasn't built yet. If that's unavoidable, rebuild and replace the APK from the new tag.
 
 New build entries copy the previous one's fields, including the `prebuild` that strips the foojay plugin. The plugin is no longer in `settings.gradle.kts`, so on later versions that `sed` matches nothing and does no harm. It can be dropped from new build entries whenever the recipe is next edited.
 

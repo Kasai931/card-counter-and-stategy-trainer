@@ -309,7 +309,7 @@ There is no iPhone or iPad app. On those, `release.js` sends the homepage downlo
 
 ## 15. Website Pages
 
-The site lives in [vectorlogic-dev/card-counter-website](https://github.com/vectorlogic-dev/card-counter-website); its `CLAUDE.md` holds the full conventions. Pages as of 2026-10-23:
+The site lives in the private repo `vectorlogic-dev/card-counter-website`; its `CLAUDE.md` holds the full conventions. Pages as of 2026-10-23:
 
 | URL | Purpose | App code it depends on |
 |-----|---------|------------------------|
