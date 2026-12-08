@@ -33,6 +33,7 @@ import com.vectorlogic.blackjackcounter.presentation.counter.components.Strategy
 import com.vectorlogic.blackjackcounter.presentation.counter.components.SystemSelector
 import com.vectorlogic.blackjackcounter.presentation.counter.components.TableRulesDialogContent
 import com.vectorlogic.blackjackcounter.presentation.drill.DrillDialog
+import com.vectorlogic.blackjackcounter.presentation.quiz.BasicStrategyQuizDialog
 import com.vectorlogic.blackjackcounter.presentation.quiz.DeviationQuizDialog
 import com.vectorlogic.blackjackcounter.presentation.PlatformBackHandler
 import com.vectorlogic.blackjackcounter.presentation.resolve
@@ -59,6 +60,7 @@ fun CounterScreen(
     var showStrategyChartDialog by rememberSaveable { mutableStateOf(false) }
     var showDrillDialog by rememberSaveable { mutableStateOf(false) }
     var showQuizDialog by rememberSaveable { mutableStateOf(false) }
+    var showBasicQuizDialog by rememberSaveable { mutableStateOf(false) }
     var showStatsDialog by rememberSaveable { mutableStateOf(false) }
     var showResetConfirm by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -107,6 +109,7 @@ fun CounterScreen(
             onStrategyChartClick = { showStrategyChartDialog = true },
             onDrillClick = { showDrillDialog = true },
             onQuizClick = { showQuizDialog = true },
+            onBasicQuizClick = { showBasicQuizDialog = true },
             onStatsClick = { showStatsDialog = true },
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
         )
@@ -127,6 +130,15 @@ fun CounterScreen(
                 quiz = quiz,
                 onRoundFinished = { score -> statsViewModel.recordQuiz(quiz.systemId, score) },
                 onDismiss = { showQuizDialog = false }
+            )
+        }
+
+        if (showBasicQuizDialog) {
+            // Built once per opening: the table rules can't change while the quiz is up.
+            val quiz = remember { viewModel.buildBasicStrategyQuiz() }
+            BasicStrategyQuizDialog(
+                quiz = quiz,
+                onDismiss = { showBasicQuizDialog = false }
             )
         }
 

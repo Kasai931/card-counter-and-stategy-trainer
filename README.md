@@ -116,7 +116,7 @@ All counting systems are available in the app at no extra cost.
 - Header (floating, no card):
   - Current system name in gold
   - Info icon -> Help dialog
-  - Menu icon -> Select Counting System, Table Rules, Reset Count, Show/Hide Cheat Sheet, Drill Mode, Deviation Quiz, Practice Stats
+  - Menu icon -> Select Counting System, Table Rules, Reset Count, Show/Hide Cheat Sheet, Drill Mode, Deviation Quiz, Basic Strategy Quiz, Practice Stats
 - Main stats row (3 cards with colored top accent strip):
   - Running Count
   - True Count (or `N/A` for unbalanced systems)
@@ -152,6 +152,14 @@ All counting systems are available in the app at no extra cost.
   covers keyboards without a minus key) and get scored exact or off-by-N, plus cards/sec
 - A drill in progress, including the answer step, survives rotation and isn't cancelled by Back or an
   accidental outside tap; `Close` still ends it
+
+## Basic Strategy Quiz
+- Open from `Menu` -> `Basic Strategy Quiz`; endless random two-card hands (hard, soft, pairs) against a random upcard
+- Only plays the table rules allow are offered: Double only where the double-down rule permits it, Split for pairs, Surrender only when offered
+- Answers come from the same engine as the Strategy Chart and follow the current table rules
+- `Include deviations` adds a true count and the chart's count indices (KO and ReKO use Hi-Lo)
+- A right answer moves on to the next hand by itself; a wrong one shows the right play and a short reason until `Next hand`
+- Score, accuracy and streak are shown for the session; `End session` shows the summary (not saved to Practice Stats)
 
 ## Deviation Quiz
 - Open from `Menu` -> `Deviation Quiz`; ten questions a round

@@ -62,6 +62,7 @@ fun CounterScreenContent(
     onStrategyChartClick: () -> Unit,
     onDrillClick: () -> Unit,
     onQuizClick: () -> Unit,
+    onBasicQuizClick: () -> Unit,
     onStatsClick: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHost: @Composable () -> Unit = {}
@@ -105,6 +106,7 @@ fun CounterScreenContent(
                 onToggleCheatSheet = onToggleCheatSheet,
                 onDrillClick = onDrillClick,
                 onQuizClick = onQuizClick,
+                onBasicQuizClick = onBasicQuizClick,
                 onStatsClick = onStatsClick,
                 showCheatSheet = state.showCheatSheet,
                 compact = compactLayout
@@ -310,6 +312,7 @@ private fun CounterHeader(
     onToggleCheatSheet: () -> Unit,
     onDrillClick: () -> Unit,
     onQuizClick: () -> Unit,
+    onBasicQuizClick: () -> Unit,
     onStatsClick: () -> Unit,
     showCheatSheet: Boolean,
     compact: Boolean
@@ -416,6 +419,13 @@ private fun CounterHeader(
                         text = { Text(stringResource(Res.string.menu_deviation_quiz)) },
                         onClick = {
                             onQuizClick()
+                            onMenuExpandedChange(false)
+                        }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.menu_basic_strategy_quiz)) },
+                        onClick = {
+                            onBasicQuizClick()
                             onMenuExpandedChange(false)
                         }
                     )

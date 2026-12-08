@@ -153,6 +153,10 @@ private fun StrategyGuideCard() {
                 body = stringResource(Res.string.help_quiz_body)
             )
             GuideEntry(
+                title = stringResource(Res.string.bs_quiz_title),
+                body = stringResource(Res.string.help_bs_quiz_body)
+            )
+            GuideEntry(
                 title = stringResource(Res.string.stats_title),
                 body = stringResource(Res.string.help_stats_body)
             )

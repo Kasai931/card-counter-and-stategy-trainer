@@ -213,6 +213,34 @@ object CounterStrategyEngine {
         return StrategyPlay.fromAction(cell.action)
     }
 
+    /**
+     * The Strategy Chart's cell for any two-card hand. With [decisionTrueCount] null this is plain
+     * basic strategy for the table rules; otherwise the count indices apply as in the chart.
+     */
+    fun cellForHand(
+        state: CounterSessionState,
+        handType: ChartHandType,
+        handValue: Int,
+        dealerUpcard: Int,
+        decisionTrueCount: Double?,
+        trueCountScale: Double
+    ): StrategyTableCell {
+        return computeChartCell(
+            handType = handType,
+            handValue = handValue,
+            dealerUpcard = dealerUpcard,
+            state = state,
+            supportsTrueCount = decisionTrueCount != null,
+            decisionTrueCount = decisionTrueCount ?: 0.0,
+            trueCountScale = trueCountScale
+        )
+    }
+
+    /** Whether the table's double-down rule lets this two-card hand double at all. */
+    fun isDoubleAllowed(rules: TableRules, handType: ChartHandType, handValue: Int): Boolean {
+        return isDoubleAllowed(handType = handType, handValue = handValue, rule = rules.doubleDownRule)
+    }
+
     // Same cases as buildStrategyDeviationRows: these are the play indices that get a count trigger.
     private fun countDependentIndices(rules: TableRules): List<CountIndex> {
         val surrenderAllowed = rules.surrenderRule != SurrenderRule.NONE

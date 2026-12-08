@@ -20,6 +20,7 @@ import com.vectorlogic.blackjackcounter.domain.model.SeenCard
 import com.vectorlogic.blackjackcounter.domain.model.SurrenderRule
 import com.vectorlogic.blackjackcounter.domain.model.TableRules
 import com.vectorlogic.blackjackcounter.domain.persistence.SessionPersister
+import com.vectorlogic.blackjackcounter.presentation.quiz.BasicStrategyQuiz
 import com.vectorlogic.blackjackcounter.presentation.quiz.DeviationQuiz
 import com.vectorlogic.blackjackcounter.presentation.uiText
 import kotlin.math.roundToInt
@@ -77,6 +78,23 @@ class CounterViewModel private constructor(
             state = state,
             trueCountScale = profileFor(quizSystem.id).trueCountScale,
             systemId = quizSystem.id,
+            systemName = quizSystem.displayName,
+            usesSelectedSystem = usesSelectedSystem
+        )
+    }
+
+    /**
+     * A basic strategy quiz for the current table rules. With deviations included it uses the
+     * selected system's true count; KO and ReKO have none, so they use Hi-Lo, as in the deviation quiz.
+     */
+    fun buildBasicStrategyQuiz(): BasicStrategyQuiz {
+        val state = _sessionState.value
+        val selectedSystem = getSelectedSystem(state.selectedCountingSystemId)
+        val usesSelectedSystem = selectedSystem.usesTrueCount()
+        val quizSystem = if (usesSelectedSystem) selectedSystem else HiLoCountingSystem
+        return BasicStrategyQuiz(
+            state = state,
+            trueCountScale = profileFor(quizSystem.id).trueCountScale,
             systemName = quizSystem.displayName,
             usesSelectedSystem = usesSelectedSystem
         )

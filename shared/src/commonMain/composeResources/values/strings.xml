@@ -274,6 +274,30 @@
     <!-- %1$s hand, %2$s true count, %3$s right play, %4$s the player's answer -->
     <string name="quiz_result_miss">%1$s at TC %2$s: %3$s (you said %4$s)</string>
     <string name="help_quiz_body">Menu &gt; Deviation Quiz. Ten hands at counts on both sides of their index; pick the play. Answers follow the current table rules and system, like the Strategy Chart.</string>
+    <!-- Basic strategy quiz: endless two-card hands; the player picks the play. -->
+    <string name="menu_basic_strategy_quiz">Basic Strategy Quiz</string>
+    <string name="bs_quiz_title">Basic strategy quiz</string>
+    <string name="bs_quiz_include_deviations">Include deviations</string>
+    <!-- %1$s is the counting system whose true count is shown, e.g. Hi-Lo -->
+    <string name="bs_quiz_deviations_system">True count and indices: %1$s</string>
+    <!-- %1$d answers right, %2$d answered, %3$d accuracy percent -->
+    <string name="bs_quiz_score">Score %1$d/%2$d (%3$d%)</string>
+    <!-- %1$d the current streak, %2$d the best streak this session -->
+    <string name="bs_quiz_streak">Streak %1$d (best %2$d)</string>
+    <!-- Hand descriptions for the reason line. %1$d is a total, %2$s a rank such as 8 or A -->
+    <string name="bs_hand_hard">hard %1$d</string>
+    <string name="bs_hand_soft">soft %1$d</string>
+    <string name="bs_hand_pair">pair of %1$ss</string>
+    <!-- %1$s the right play, %2$s the dealer's upcard, %3$s the hand, e.g. Stand: dealer upcard 6, hard 12 -->
+    <string name="bs_quiz_reason">%1$s: dealer upcard %2$s, %3$s</string>
+    <!-- %1$s is the true count -->
+    <string name="bs_quiz_reason_deviation">Count deviation at TC %1$s; basic strategy would be %2$s.</string>
+    <string name="bs_quiz_next_hand">Next hand</string>
+    <string name="bs_quiz_end_session">End session</string>
+    <string name="bs_quiz_new_session">New session</string>
+    <string name="bs_quiz_session_over">Session over</string>
+    <string name="bs_quiz_no_answers">No hands answered.</string>
+    <string name="help_bs_quiz_body">Menu &gt; Basic Strategy Quiz. Random two-card hands against a random upcard, one after another until you end the session. Only plays the table rules allow are offered, and answers follow the current table rules like the Strategy Chart. Turn on Include deviations to add a true count and the count indices.</string>
     <!-- Practice stats: drill and quiz results kept across sessions -->
     <string name="menu_practice_stats">Practice Stats</string>
     <string name="stats_title">Practice stats</string>
