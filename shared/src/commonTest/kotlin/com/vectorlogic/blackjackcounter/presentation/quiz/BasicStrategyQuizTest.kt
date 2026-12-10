@@ -279,4 +279,23 @@ class BasicStrategyQuizTest {
         assertEquals(67, score.accuracyPercent)
         assertNotNull(score)
     }
+
+    @Test
+    fun `finished hands - stand finishes one, split finishes none, missed carries into split hands`() {
+        val q = quiz()
+        val start = round(8, 8, dealer = 6).let {
+            it.copy(hands = listOf(it.hands[0].copy(missed = true)))
+        }
+        val afterSplit = q.apply(start, StrategyPlay.SPLIT, Random(4))
+        assertTrue(q.finishedHands(start, afterSplit).isEmpty())
+        assertTrue(afterSplit.hands.all { it.missed })
+        val afterStand = q.apply(afterSplit, StrategyPlay.STAND)
+        assertEquals(1, q.finishedHands(afterSplit, afterStand).size)
+    }
+
+    @Test
+    fun `encode keeps the missed flag`() {
+        val r = round(10, 6, dealer = 3).let { it.copy(hands = listOf(it.hands[0].copy(missed = true))) }
+        assertEquals(r, BasicStrategyRound.decode(r.encode()))
+    }
 }

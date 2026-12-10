@@ -21,7 +21,9 @@ data class PlayerHand(
     val cards: List<Int>,
     val isSplit: Boolean = false,
     val isSplitAces: Boolean = false,
-    val outcome: HandOutcome? = null
+    val outcome: HandOutcome? = null,
+    /** Whether any play on this hand (or on the hand it was split from) was wrong. */
+    val missed: Boolean = false
 ) {
     /** The best total: aces count 11 while that doesn't bust. */
     val total: Int get() = valueOf(cards).first
@@ -64,7 +66,8 @@ data class BasicStrategyRound(
                 hand.cards.joinToString(","),
                 if (hand.isSplit) "1" else "0",
                 if (hand.isSplitAces) "1" else "0",
-                hand.outcome?.name.orEmpty()
+                hand.outcome?.name.orEmpty(),
+                if (hand.missed) "1" else "0"
             ).joinToString(":")
         }
         return "$dealerUpcard;$trueCount;$activeIndex;$handText"
@@ -78,12 +81,13 @@ data class BasicStrategyRound(
                 trueCount = count.toDouble(),
                 activeIndex = active.toInt(),
                 hands = handText.split("|").map { part ->
-                    val (cards, split, aces, outcome) = part.split(":")
+                    val (cards, split, aces, outcome, missed) = part.split(":")
                     PlayerHand(
                         cards = cards.split(",").map { it.toInt() },
                         isSplit = split == "1",
                         isSplitAces = aces == "1",
-                        outcome = outcome.takeIf { it.isNotEmpty() }?.let { HandOutcome.valueOf(it) }
+                        outcome = outcome.takeIf { it.isNotEmpty() }?.let { HandOutcome.valueOf(it) },
+                        missed = missed == "1"
                     )
                 }
             )
@@ -325,7 +329,8 @@ class BasicStrategyQuiz(
                     PlayerHand(
                         cards = listOf(card, drawCard(random)),
                         isSplit = true,
-                        isSplitAces = splitAces
+                        isSplitAces = splitAces,
+                        missed = hand.missed
                     ).afterSplit(rules.hitSplitAces)
                 }
                 hands.removeAt(round.activeIndex)
@@ -334,6 +339,19 @@ class BasicStrategyQuiz(
         }
         val next = hands.indexOfFirst { it.outcome == null }
         return round.copy(hands = hands, activeIndex = if (next >= 0) next else round.activeIndex)
+    }
+
+    /**
+     * The hands that [play] finished, given the round before and after it: a hand counts as right
+     * only if every play on it was. A split finishes nothing unless split aces take one card.
+     */
+    fun finishedHands(before: BasicStrategyRound, after: BasicStrategyRound): List<PlayerHand> {
+        val from = before.activeIndex
+        return if (after.hands.size > before.hands.size) {
+            after.hands.subList(from, from + 2).filter { it.outcome != null }
+        } else {
+            listOfNotNull(after.hands.getOrNull(from)?.takeIf { it.outcome != null && before.hands[from].outcome == null })
+        }
     }
 
     private fun PlayerHand.withCard(card: Int) = copy(cards = cards + card)

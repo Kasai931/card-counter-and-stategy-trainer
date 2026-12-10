@@ -96,9 +96,21 @@ fun BasicStrategyQuizDialog(
 
     // The table's reply to the player's play (a new card, a split hand), then the next decision or round.
     fun advance() {
+        val before = round
         round = when {
             round.isOver -> quiz.deal()
-            answer != null -> quiz.apply(round, answer)
+            answer != null -> {
+                val marked = if (answeredWrong) {
+                    before.copy(hands = before.hands.mapIndexed { i, h -> if (i == before.activeIndex) h.copy(missed = true) else h })
+                } else before
+                quiz.apply(marked, answer).also { after ->
+                    // A hand counts once it is finished, right only if every play on it was.
+                    quiz.finishedHands(marked, after).forEach { hand ->
+                        score = score.record(!hand.missed)
+                        onAnswered(!hand.missed)
+                    }
+                }
+            }
             else -> round
         }
         answerOrdinal = -1
@@ -155,12 +167,7 @@ fun BasicStrategyQuizDialog(
                         answer = answer,
                         correctPlay = verdict?.play,
                         onAnswer = { play ->
-                            val correct = verdict != null && play == verdict.play
-                            if (answer == null && verdict != null) {
-                                answerOrdinal = play.ordinal
-                                score = score.record(correct)
-                                onAnswered(correct)
-                            }
+                            if (answer == null && verdict != null) answerOrdinal = play.ordinal
                         }
                     )
                     if (answer != null && verdict != null) {

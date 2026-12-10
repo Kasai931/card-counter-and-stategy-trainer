@@ -3,7 +3,7 @@ package com.vectorlogic.blackjackcounter.domain.stats
 import kotlin.math.roundToInt
 
 /**
- * Every decision answered in the basic strategy quiz, kept across sessions: the totals, the
+ * Every hand played to the end in the basic strategy quiz, kept across sessions: the totals, the
  * streaks, and the most recent results ([recent]: '1' right, '0' wrong, oldest first, at most
  * [RECENT_LIMIT]). The current streak carries over between sessions.
  */

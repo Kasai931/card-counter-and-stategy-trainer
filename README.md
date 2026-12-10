@@ -161,7 +161,7 @@ All counting systems are available in the app at no extra cost.
 - `Include deviations` adds a true count and the chart's count indices (KO and ReKO use Hi-Lo)
 - A wrong answer shows the right play, the reason and the one chart table for the hand (the count's table with deviations, plain basic strategy without), with the hand's row and the dealer's column marked
 - A right answer moves on by itself; a wrong one waits for `Continue`. `End session` stays in the bottom left corner
-- Answers are saved to Practice Stats: share right overall, in the last 1000 and the last 100 answers, best streak and current streak (the streak carries over between sessions)
+- Finished hands are saved to Practice Stats (a hand ends at stand, double, bust, 21 or surrender; a split makes two hands; a hand is right only if every play on it was): share right overall, in the last 1000 and the last 100 hands, best streak and current streak (the streak carries over between sessions)
 
 ## Deviation Quiz
 - Open from `Menu` -> `Deviation Quiz`; ten questions a round

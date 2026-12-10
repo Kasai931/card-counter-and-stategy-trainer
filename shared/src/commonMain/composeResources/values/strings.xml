@@ -282,7 +282,7 @@
     <!-- %1$s is the counting system whose true count is shown, e.g. Hi-Lo -->
     <string name="bs_quiz_deviations_system">True count and indices: %1$s</string>
     <!-- This session: %1$d answers right, %2$d answered, %3$d accuracy percent -->
-    <string name="bs_quiz_score">Session %1$d/%2$d (%3$d%)</string>
+    <string name="bs_quiz_score">Hands %1$d/%2$d (%3$d%)</string>
     <!-- %1$d the current streak, %2$d the best streak; both carry over between sessions -->
     <string name="bs_quiz_streak">Streak %1$d (best %2$d)</string>
     <!-- Label over the player's cards: %1$d is the total, or hand %1$d of %2$d after a split, then the total in %3$d -->
@@ -314,21 +314,21 @@
     <string name="bs_quiz_end_session">End session</string>
     <string name="bs_quiz_new_session">New session</string>
     <string name="bs_quiz_session_over">Session over</string>
-    <string name="bs_quiz_no_answers">No decisions answered.</string>
-    <string name="help_bs_quiz_body">Menu &gt; Basic Strategy Quiz. Rounds play like the table: after a hit you get another card, a double takes one card, and a split makes a new hand up to the table limit. Every play is shown but only the ones the table rules allow can be tapped. A wrong answer shows the right play, the reason and the chart table for the hand. Turn on Include deviations to add a true count and the count indices. Score, accuracy and streaks are kept across sessions under Practice Stats.</string>
+    <string name="bs_quiz_no_answers">No hands played.</string>
+    <string name="help_bs_quiz_body">Menu &gt; Basic Strategy Quiz. Rounds play like the table: after a hit you get another card, a double takes one card, and a split makes a new hand up to the table limit. Every play is shown but only the ones the table rules allow can be tapped. A wrong answer shows the right play, the reason and the chart table for the hand. Turn on Include deviations to add a true count and the count indices. A hand counts as right only if every play on it was right (a split makes two hands). Score, accuracy and streaks are kept across sessions under Practice Stats.</string>
     <!-- Basic strategy quiz statistics, kept across sessions -->
     <string name="bs_stats_heading">Basic strategy quiz</string>
-    <string name="bs_stats_none">No decisions answered yet.</string>
-    <string name="bs_stats_answers">Decisions answered</string>
-    <string name="bs_stats_all">All answers right</string>
+    <string name="bs_stats_none">No hands played yet.</string>
+    <string name="bs_stats_answers">Hands played</string>
+    <string name="bs_stats_all">All hands right</string>
     <!-- %1$d is how many of the latest answers count, e.g. Last 100 -->
-    <string name="bs_stats_last">Last %1$d answers right</string>
+    <string name="bs_stats_last">Last %1$d hands right</string>
     <string name="bs_stats_best_streak">Best streak</string>
     <string name="bs_stats_current_streak">Current streak</string>
     <!-- Practice stats: drill and quiz results kept across sessions -->
     <string name="menu_practice_stats">Practice Stats</string>
     <string name="stats_title">Practice stats</string>
-    <string name="stats_empty">Nothing yet. Finish a counting drill, a deviation quiz round or answer basic strategy hands and your results build up here.</string>
+    <string name="stats_empty">Nothing yet. Finish a counting drill, a deviation quiz round or play basic strategy hands and your results build up here.</string>
     <string name="stats_on_device">Saved only on this device.</string>
     <string name="stats_drills_heading">Counting drills</string>
     <string name="stats_drills_none">No drills yet.</string>
