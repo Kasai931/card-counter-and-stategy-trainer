@@ -65,7 +65,7 @@ private const val CORRECT_ADVANCE_MS = 800L
 private const val ROUND_RESULT_MS = 1600L
 
 /** The dialog keeps one height so nothing moves between a question and its feedback. */
-private val CONTENT_HEIGHT = 560.dp
+private val CONTENT_HEIGHT = 600.dp
 
 /** The plays in a fixed row, always in the same place; surrender sits below when the table offers it. */
 private val MAIN_PLAYS = listOf(StrategyPlay.HIT, StrategyPlay.STAND, StrategyPlay.DOUBLE, StrategyPlay.SPLIT)
@@ -337,16 +337,19 @@ private fun PlayButtons(
 ) {
     val legal = quiz.legalPlays(round)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-            MAIN_PLAYS.forEach { play ->
-                PlayButton(
-                    play = play,
-                    playable = play in legal,
-                    answer = answer,
-                    correctPlay = correctPlay,
-                    onClick = { onAnswer(play) },
-                    modifier = Modifier.weight(1f)
-                )
+        // Two rows of two, so the buttons stay large enough to hit.
+        MAIN_PLAYS.chunked(2).forEach { rowPlays ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                rowPlays.forEach { play ->
+                    PlayButton(
+                        play = play,
+                        playable = play in legal,
+                        answer = answer,
+                        correctPlay = correctPlay,
+                        onClick = { onAnswer(play) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
         }
         if (quiz.surrenderOffered) {
@@ -373,7 +376,7 @@ private fun PlayButton(
     modifier: Modifier = Modifier
 ) {
     val label = stringResource(play.labelRes)
-    val padding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+    val padding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
     val text: @Composable () -> Unit = { Text(label, maxLines = 1, softWrap = false) }
     when {
         answer == null -> OutlinedButton(
