@@ -87,6 +87,9 @@ fun PracticeStatsDialog(
                     } else {
                         QuizSection(quiz)
                     }
+                    HorizontalDivider()
+                    SectionHeading(stringResource(Res.string.bs_stats_heading))
+                    BasicStrategyStatsSection(history.basicStrategy)
                 }
                 Text(
                     stringResource(Res.string.stats_on_device),

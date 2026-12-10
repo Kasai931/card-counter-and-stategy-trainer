@@ -57,6 +57,9 @@ class PracticeStatsViewModel private constructor(
         }
     }
 
+    /** One decision answered in the basic strategy quiz; the streak carries over between sessions. */
+    fun recordBasicStrategyAnswer(isCorrect: Boolean) = update { it.withBasicStrategyAnswer(isCorrect) }
+
     fun clear() = update { PracticeHistory() }
 
     private fun update(transform: (PracticeHistory) -> PracticeHistory) {

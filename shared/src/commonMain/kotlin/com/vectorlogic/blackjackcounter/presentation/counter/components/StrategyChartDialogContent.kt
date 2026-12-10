@@ -104,7 +104,7 @@ fun StrategyChartFullScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StrategyChartLegend(supportsTrueCount: Boolean, actions: List<String>) {
+internal fun StrategyChartLegend(supportsTrueCount: Boolean, actions: List<String>) {
     ChartCard {
         Column(
             modifier = Modifier.padding(10.dp),
@@ -165,8 +165,27 @@ private fun LegendEntry(action: String, isDeviation: Boolean, meaning: String) {
     }
 }
 
+/** The legend for one table: the plays it uses, and the deviation mark when counts apply. */
 @Composable
-private fun StrategyTableSectionCard(section: StrategyTableSection) {
+fun StrategyTableLegend(section: StrategyTableSection, supportsTrueCount: Boolean) {
+    val used = section.rows.flatMap { row -> row.cells }.map { it.action }.toSet()
+    StrategyChartLegend(
+        supportsTrueCount = supportsTrueCount,
+        actions = (LEGEND_ACTIONS + OCCASIONAL_LEGEND_ACTIONS).filter { it in used }
+    )
+}
+
+/**
+ * One chart table. [highlightRow] and [highlightColumn] (an index into the dealer upcards, 2 to
+ * A) mark a hand and the dealer's card: both headers light up and the cell where they meet is
+ * outlined.
+ */
+@Composable
+fun StrategyTableSectionCard(
+    section: StrategyTableSection,
+    highlightRow: Int? = null,
+    highlightColumn: Int? = null
+) {
     ChartCard {
         Column(
             modifier = Modifier
@@ -183,14 +202,22 @@ private fun StrategyTableSectionCard(section: StrategyTableSection) {
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 TableHeaderCell(text = stringResource(Res.string.chart_hand), modifier = Modifier.weight(1.7f))
-                DEALER_UPCARDS.forEach { header ->
-                    TableHeaderCell(text = header, modifier = Modifier.weight(1f))
+                DEALER_UPCARDS.forEachIndexed { index, header ->
+                    TableHeaderCell(
+                        text = header,
+                        highlighted = index == highlightColumn,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
 
-            section.rows.forEach { row ->
+            section.rows.forEachIndexed { rowIndex, row ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    TableHandCell(text = row.handLabel, modifier = Modifier.weight(1.7f))
+                    TableHandCell(
+                        text = row.handLabel,
+                        highlighted = rowIndex == highlightRow,
+                        modifier = Modifier.weight(1.7f)
+                    )
                     row.cells.forEachIndexed { index, cell ->
                         val upcard = DEALER_UPCARDS.getOrNull(index).orEmpty()
                         ActionCell(
@@ -201,6 +228,7 @@ private fun StrategyTableSectionCard(section: StrategyTableSection) {
                                 stringResource(Res.string.hand_vs_dealer, row.handLabel, upcard),
                                 actionMeaning(cell.action)
                             ),
+                            highlighted = rowIndex == highlightRow && index == highlightColumn,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -227,11 +255,11 @@ private fun ChartCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun TableHeaderCell(text: String, modifier: Modifier = Modifier) {
+private fun TableHeaderCell(text: String, modifier: Modifier = Modifier, highlighted: Boolean = false) {
     Box(
         modifier = modifier
             .clip(CELL_SHAPE)
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = if (highlighted) 0.8f else 0.2f))
             .padding(vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -244,11 +272,14 @@ private fun TableHeaderCell(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TableHandCell(text: String, modifier: Modifier = Modifier) {
+private fun TableHandCell(text: String, modifier: Modifier = Modifier, highlighted: Boolean = false) {
     Box(
         modifier = modifier
             .clip(CELL_SHAPE)
-            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f))
+            .background(
+                if (highlighted) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f)
+            )
             .padding(vertical = 5.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -269,13 +300,16 @@ private fun ActionCell(
     action: String,
     isDeviation: Boolean,
     description: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    highlighted: Boolean = false
 ) {
     val (fill, onFill) = actionColors(action)
     val base = modifier
         .clip(CELL_SHAPE)
         .background(fill)
         .then(if (isDeviation) Modifier.border(1.5.dp, onFill, CELL_SHAPE) else Modifier)
+        // The cell to read: a bold frame in the theme's text colour, on top of any deviation outline.
+        .then(if (highlighted) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CELL_SHAPE) else Modifier)
     Box(
         modifier = (if (description != null) base.clearAndSetSemantics { contentDescription = description } else base)
             .padding(vertical = 5.dp),

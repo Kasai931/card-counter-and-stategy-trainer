@@ -136,8 +136,11 @@ fun CounterScreen(
         if (showBasicQuizDialog) {
             // Built once per opening: the table rules can't change while the quiz is up.
             val quiz = remember { viewModel.buildBasicStrategyQuiz() }
+            val history by statsViewModel.history.collectAsState()
             BasicStrategyQuizDialog(
                 quiz = quiz,
+                stats = history.basicStrategy,
+                onAnswered = statsViewModel::recordBasicStrategyAnswer,
                 onDismiss = { showBasicQuizDialog = false }
             )
         }

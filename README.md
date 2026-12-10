@@ -154,12 +154,14 @@ All counting systems are available in the app at no extra cost.
   accidental outside tap; `Close` still ends it
 
 ## Basic Strategy Quiz
-- Open from `Menu` -> `Basic Strategy Quiz`; endless random two-card hands (hard, soft, pairs) against a random upcard
-- Only plays the table rules allow are offered: Double only where the double-down rule permits it, Split for pairs, Surrender only when offered
-- Answers come from the same engine as the Strategy Chart and follow the current table rules
+- Open from `Menu` -> `Basic Strategy Quiz`; endless rounds with a random two-card hand against a random upcard
+- Rounds play like the table: after a hit you get another card, a double takes one card, a split makes a new hand up to the table's maximum number of hands (split aces follow the resplit and hit rules)
+- Hit, Stand, Double and Split are always shown in the same places and greyed out when the table rules don't allow them; Surrender appears below only when the table offers it
+- Answers come from the same engine as the Strategy Chart and follow the current table rules; with three or more cards a chart double becomes hit (or stand) and the quiz says so
 - `Include deviations` adds a true count and the chart's count indices (KO and ReKO use Hi-Lo)
-- A right answer moves on to the next hand by itself; a wrong one shows the right play and a short reason until `Next hand`
-- Score, accuracy and streak are shown for the session; `End session` shows the summary (not saved to Practice Stats)
+- A wrong answer shows the right play, the reason and the one chart table for the hand (the count's table with deviations, plain basic strategy without), with the hand's row and the dealer's column marked
+- A right answer moves on by itself; a wrong one waits for `Continue`. `End session` stays in the bottom left corner
+- Answers are saved to Practice Stats: share right overall, in the last 1000 and the last 100 answers, best streak and current streak (the streak carries over between sessions)
 
 ## Deviation Quiz
 - Open from `Menu` -> `Deviation Quiz`; ten questions a round

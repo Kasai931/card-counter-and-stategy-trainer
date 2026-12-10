@@ -67,5 +67,23 @@ object PracticeHistoryCodec {
         )
     }.toList()
 
+    /** One line: answered|correct|current streak|best streak|recent results. */
+    fun encodeBasicStrategy(stats: BasicStrategyStats): String =
+        listOf(stats.answered, stats.correct, stats.currentStreak, stats.bestStreak, stats.recent).joinToString(FIELD)
+
+    /** Anything that doesn't add up decodes to empty stats rather than to wrong numbers. */
+    fun decodeBasicStrategy(text: String): BasicStrategyStats {
+        val fields = text.trim().split(FIELD)
+        if (fields.size != 5) return BasicStrategyStats()
+        val answered = fields[0].toIntOrNull()?.takeIf { it >= 0 } ?: return BasicStrategyStats()
+        val correct = fields[1].toIntOrNull()?.takeIf { it in 0..answered } ?: return BasicStrategyStats()
+        val current = fields[2].toIntOrNull()?.takeIf { it in 0..answered } ?: return BasicStrategyStats()
+        val best = fields[3].toIntOrNull()?.takeIf { it in current..answered } ?: return BasicStrategyStats()
+        val recent = fields[4].takeIf { text -> text.all { it == '0' || it == '1' } && text.length <= answered }
+            ?.takeLast(BasicStrategyStats.RECENT_LIMIT)
+            ?: return BasicStrategyStats()
+        return BasicStrategyStats(answered, correct, current, best, recent)
+    }
+
     private fun String.toFiniteDouble(): Double? = toDoubleOrNull()?.takeIf { it.isFinite() }
 }

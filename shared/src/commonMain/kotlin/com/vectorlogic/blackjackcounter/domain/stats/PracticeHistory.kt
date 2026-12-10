@@ -36,7 +36,8 @@ data class QuizRecord(
 /** Every drill and quiz round kept on the device, oldest first. */
 data class PracticeHistory(
     val drills: List<DrillRecord> = emptyList(),
-    val quizzes: List<QuizRecord> = emptyList()
+    val quizzes: List<QuizRecord> = emptyList(),
+    val basicStrategy: BasicStrategyStats = BasicStrategyStats()
 ) {
     fun withDrill(record: DrillRecord): PracticeHistory =
         copy(drills = (drills + record).takeLast(MAX_RECORDS))
@@ -44,7 +45,10 @@ data class PracticeHistory(
     fun withQuiz(record: QuizRecord): PracticeHistory =
         copy(quizzes = (quizzes + record).takeLast(MAX_RECORDS))
 
-    val isEmpty: Boolean get() = drills.isEmpty() && quizzes.isEmpty()
+    fun withBasicStrategyAnswer(isCorrect: Boolean): PracticeHistory =
+        copy(basicStrategy = basicStrategy.record(isCorrect))
+
+    val isEmpty: Boolean get() = drills.isEmpty() && quizzes.isEmpty() && basicStrategy.isEmpty
 
     companion object {
         /** Per kind. Enough for months of practice and still a few dozen KB on disk. */
